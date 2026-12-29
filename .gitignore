@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env
+.env.*
+sarvamdocs
+certificates/
+samples/
+next-env.d.ts
+*.tsbuildinfo
+.test-cache/

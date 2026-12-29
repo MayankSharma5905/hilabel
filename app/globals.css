@@ -1,0 +1,197 @@
+:root { --ink: #1b1f1c; --muted: #5a645d; --paper: #faf8f3; --card: #fff; --line: #d9d8ce; --green: #14532d; --red: #a61b1b; --amber: #8a4b00; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 system-ui, "Noto Sans", sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 24px; }
+main > *, .stack > * { min-width: 0; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 1.35rem; margin: 0; color: var(--green); }
+h2 { font-size: 1.1rem; margin: 0; }
+p { margin: 0; overflow-wrap: anywhere; }
+.stack { display: grid; gap: 14px; }
+.lead { font-size: 1.15rem; }
+.button { min-height: 56px; padding: 12px 20px; border: 2px solid var(--green); border-radius: 12px; background: var(--green); color: #fff; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+.button.secondary { background: transparent; color: var(--green); }
+.composer { display: flex; align-items: center; gap: 4px; padding: 5px; border: 2px solid var(--green); border-radius: 34px; background: var(--card); }
+.composer:has(.line:focus) { box-shadow: 0 0 0 1px var(--green); }
+.composer .line.line:focus { outline: none; }
+.composer .line { flex: 1; min-width: 0; padding: 10px 4px; border: 0; background: none; outline: none; }
+.composer .status { flex: 1; min-width: 0; padding: 0 4px; }
+.round { position: relative; flex: none; display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--green); color: #fff; cursor: pointer; }
+.round svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.round.plain { background: transparent; color: var(--green); }
+.round.off { opacity: .45; cursor: default; }
+.round.recording { background: var(--red); }
+.round:has(:focus-visible) { outline: 3px solid #e0a100; }
+.round input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+:disabled { opacity: .55; cursor: default; }
+:focus-visible, .button:has(:focus-visible) { outline: 3px solid #e0a100; outline-offset: 2px; }
+.button input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--green); font: inherit; font-size: .95rem; text-decoration: underline; cursor: pointer; }
+.field { display: grid; gap: 6px; font-weight: 600; }
+/* Browsers count a tap in a text field as keyboard focus, so the yellow ring would show on every tap. */
+:is(input:not([type="file"]), textarea):focus { outline: 2px solid var(--green); outline-offset: 0; }
+select, textarea, input { width: 100%; min-height: 52px; padding: 10px 12px; border: 1px solid #8b9189; border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-weight: 400; }
+.notice { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: .95rem; }
+.danger { display: block; border-color: var(--red); color: var(--red); }
+.danger a { color: inherit; font-weight: 700; }
+.status { color: var(--muted); }
+.bubble { padding: 12px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgb(27 60 38 / .06), 0 2px 10px rgb(27 60 38 / .05); }
+.bubble.user { background: #e3eee6; box-shadow: none; margin-left: 32px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 6px 14px; border: 1px solid var(--green); border-radius: 22px; background: #e3eee6; color: var(--green); font: inherit; cursor: pointer; }
+.scroll { overflow-x: auto; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The camera is one card: the view, what to do now, and a bar like the message bar. */
+.camera { overflow: hidden; border: 2px solid var(--green); border-radius: 30px; background: var(--card); }
+.view { position: relative; height: min(56dvh, 480px); min-height: 200px; background: #e3eee6; }
+/* Fills the card. The whole picture is still sent, so nothing that is seen here gets lost. */
+.view video { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .2s; }
+.reading .view video { opacity: .35; }
+.corners { position: absolute; inset: 74px 24px 24px; width: calc(100% - 48px); height: calc(100% - 98px); overflow: visible; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgb(0 0 0 / .6)); }
+.corners path { vector-effect: non-scaling-stroke; }
+:is(.ready, .reading) .corners { stroke: var(--green); filter: drop-shadow(0 0 2px #fff); }
+/* Light on the left, close on the right, on a solid circle so that they show on any picture. */
+.view .round { position: absolute; top: 12px; width: 48px; height: 48px; border: 2px solid var(--green); }
+.view .round.plain { background: var(--card); }
+.view .light { left: 12px; }
+.view .close { right: 12px; }
+/* Room for two lines, so that the buttons stay in place when the text changes. */
+.hint { display: grid; place-items: center; min-height: 72px; padding: 8px 18px; background: #e3eee6; color: var(--green); line-height: 1.4; text-align: center; text-wrap: balance; font-weight: 600; }
+.camera-bar { display: flex; padding: 6px; }
+.camera-bar .button { flex: 1; min-width: 0; min-height: 54px; padding: 8px 12px; border-radius: 27px; }
+section:has(.camera, .loading) > .lead { display: none; }
+.verdict.red { --tone: var(--red); }
+.verdict.orange { --tone: #a85400; }
+.verdict.green { --tone: var(--green); }
+.verdict.grey, .verdict.waiting { --tone: var(--muted); }
+.info { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--green); cursor: pointer; }
+.info svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sheet { width: min(560px, 100% - 24px); max-width: none; max-height: 85dvh; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: inherit; overscroll-behavior: contain; }
+.sheet::backdrop { background: rgb(0 0 0 / .55); }
+.sheet-body { padding: 0 16px 20px; }
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; background: var(--paper); }
+body:has(dialog[open]) { overflow: hidden; }
+.sheet-body.stack { padding-top: 20px; }
+.health { position: relative; }
+.health svg { stroke-width: 2.4; }
+.health b { position: absolute; top: 0; right: -2px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--green); color: #fff; font-size: .75rem; line-height: 20px; text-align: center; }
+.side { width: min(400px, 100% - 40px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--paper); color: inherit; overscroll-behavior: contain; }
+.side::backdrop { background: rgb(0 0 0 / .55); }
+.side-body { display: flex; flex-direction: column; min-height: 100%; }
+.side .clear { align-self: flex-start; margin-top: auto; padding-top: 24px; color: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .side[open] { animation: slide-in .22s ease-out; }
+  @keyframes slide-in { from { transform: translateX(100%); } }
+}
+.panel { gap: 28px; }
+h3 { margin: 0; font-size: 1rem; color: var(--green); }
+/* The same shape as the message bar. */
+.pill { position: relative; display: flex; align-items: center; gap: 4px; min-height: 58px; padding: 4px; border: 2px solid var(--green); border-radius: 30px; background: var(--card); }
+.pill:focus-within { box-shadow: 0 0 0 1px var(--green); }
+.pill input { flex: 1; min-width: 0; min-height: 46px; padding: 8px 14px; border: 0; background: none; }
+.pill input:focus { outline: none; }
+.pill .round { width: 46px; height: 46px; }
+/* Before the first photo, the scan buttons sit in the middle of the screen. */
+main:has(> .centered) { display: flex; flex-direction: column; min-height: 100dvh; }
+.centered { flex: 1; align-content: center; }
+.centered > .lead, .centered > .status { text-align: center; }
+/* The one dropdown: components/Dropdown.tsx. */
+.dropdown { position: relative; }
+.dropdown select { appearance: none; min-height: 58px; padding: 12px 52px 12px 18px; border: 2px solid var(--green); border-radius: 30px; color: var(--green); font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.dropdown select:focus { outline: none; box-shadow: 0 0 0 1px var(--green); }
+.dropdown option { color: var(--ink); font-weight: 400; }
+.dropdown .arrow { position: absolute; top: 17px; right: 18px; width: 24px; height: 24px; fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: rotate .15s; }
+.dropdown:has(select:open) .arrow { rotate: 180deg; }
+@supports (appearance: base-select) {
+  .dropdown select, .dropdown select::picker(select) { appearance: base-select; }
+  .dropdown select { display: flex; align-items: center; }
+  .dropdown select::picker-icon { display: none; }
+  .dropdown select::picker(select) { max-height: min(340px, 50dvh); margin: 6px 0; padding: 6px; border: 2px solid var(--green); border-radius: 22px; background: var(--card); box-shadow: 0 10px 28px rgb(0 0 0 / .18); overscroll-behavior: contain; scrollbar-width: thin; }
+  .dropdown option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border-radius: 14px; cursor: pointer; }
+  .dropdown option[hidden] { display: none; }
+  .dropdown option:is(:hover, :focus) { outline: none; background: #f0f4ee; }
+  .dropdown option:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .dropdown option:checked { background: #e3eee6; color: var(--green); font-weight: 600; }
+  .dropdown option::checkmark { order: 1; margin-left: auto; color: var(--green); }
+}
+.sheet:focus { outline: none; }
+.icons { display: flex; align-items: center; gap: 6px; flex: none; }
+/* The small one: the select lies invisibly over the face, so the whole button opens the list. */
+.dropdown.small { height: 44px; }
+.dropdown .face { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 12px 0 9px; border: 1px solid var(--green); border-radius: 22px; background: #e3eee6; color: var(--green); font-size: .95rem; font-weight: 600; white-space: nowrap; }
+.dropdown .face svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.dropdown.small select { position: absolute; inset: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: 22px; background: none; color: transparent; overflow: hidden; }
+.dropdown.small select:focus { box-shadow: none; }
+.dropdown.small select:focus-visible { box-shadow: 0 0 0 2px var(--green); }
+.dropdown.small option { white-space: nowrap; }
+.switch-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.switch { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.switch::after { content: ""; width: 56px; height: 32px; border: 2px solid var(--muted); border-radius: 16px; background: radial-gradient(circle 10px at 14px 50%, var(--muted) 96%, transparent) var(--card); }
+.switch[aria-checked="true"] { color: var(--green); }
+.switch[aria-checked="true"]::after { border-color: var(--green); background: radial-gradient(circle 10px at 38px 50%, #fff 96%, transparent) var(--green); }
+/* After the scan everything fits one screen, and only the chat scrolls. */
+.talk { display: flex; flex-direction: column; gap: 10px; height: 100dvh; padding-bottom: 12px; }
+.talk > * { flex: none; }
+.talk > .chat { flex: 1 0 0; min-height: 150px; align-content: start; position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border-radius: 20px; background: #f1f3ec; scrollbar-width: thin; }
+.talk > .button, .pair .button { min-height: 48px; padding: 6px 12px; font-size: .95rem; line-height: 1.3; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-height: 640px) {
+  .talk { gap: 7px; padding-top: 6px; padding-bottom: 6px; }
+  .talk > .chat { min-height: 120px; }
+  .talk > .button, .pair .button { min-height: 44px; padding: 2px 8px; font-size: .85rem; }
+}
+/* The result: one bar shaped like the message bar. Only its sign is coloured, and the title when the food is not for this user. */
+.result { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 6px 20px 6px 8px; border: 1px solid #cfe0d5; border-radius: 34px; background: #eef5f0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.result .sign { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--tone); color: #fff; font-size: 1.4rem; font-weight: 800; }
+.result .brief { flex: 1; min-width: 0; display: grid; line-height: 1.35; overflow-wrap: anywhere; }
+.result strong { color: var(--green); font-size: .98rem; }
+.red .result strong { color: var(--red); }
+.result .brief span { color: var(--muted); font-size: .88rem; }
+.red .result .brief span { color: var(--ink); }
+.result .short { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.verdict h2 { color: var(--green); }
+.verdict.red h2 { color: var(--red); }
+.verdict h3 { margin: 18px 0 4px; }
+.verdict .say ul { margin: 0; padding-left: 22px; }
+.verdict .say p { margin-top: 8px; color: var(--muted); font-size: .95rem; }
+@media (max-width: 360px) { .composer .line::placeholder { font-size: .84em; } }
+.notice-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+/* Long hints in some languages need more lines, so the picture gives way and the button stays on the screen. */
+@media (max-height: 700px) { .view { height: 46dvh; } .hint { font-size: .95rem; } }
+/* What was read from the packet: white cards with thin dividers, like the chat, instead of boxed tables. */
+.card { padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: 0 1px 2px rgb(27 60 38 / .06), 0 2px 10px rgb(27 60 38 / .05); }
+.quiet { color: var(--muted); font-size: .92rem; font-weight: 400; line-height: 1.45; }
+.button.soft { display: grid; place-items: center; min-height: 48px; padding: 6px 12px; border: 1px solid #cfe0d5; background: #eef5f0; color: var(--green); font-size: .95rem; line-height: 1.3; }
+.warn { border: 0; background: #fdf3e2; color: #6f3d00; }
+.info-note { border: 0; background: #eef5f0; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+caption, summary { padding: 0 0 6px; color: var(--green); font-size: 1rem; font-weight: 700; text-align: left; }
+th, td { padding: 0 6px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+td { height: 38px; border-top: 1px solid #ecebe4; }
+.items tbody tr:first-child td, .group + tr td { border-top: 0; }
+th { padding-block: 4px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.wide { width: 100%; min-width: 110px; }
+.scroll td:not(.wide) { min-width: 84px; }
+.items td:not(.wide) { padding: 0; white-space: nowrap; }
+.items td:first-child { min-width: 24px; color: var(--muted); font-size: .8rem; }
+.items .group th { padding: 12px 0 2px; color: var(--green); font-size: .88rem; font-weight: 700; }
+.items .group:first-child th { padding-top: 2px; }
+.share { padding: 2px 8px; border-radius: 10px; background: #eef5f0; color: var(--green); font-size: .82rem; font-weight: 600; }
+.cell { display: block; min-height: 38px; padding: 8px 4px; border-color: transparent; border-radius: 6px; background: transparent; font-size: .95rem; line-height: 1.4; resize: none; field-sizing: content; }
+.unsure td { background: #fff6d9; }
+.remove { display: block; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; opacity: .7; cursor: pointer; }
+.card .pill { margin-top: 10px; }
+.review .pill { min-height: 50px; border: 1px solid #cfe0d5; }
+.review .pill .round { width: 40px; height: 40px; }
+.review .pill input { min-height: 40px; font-size: .95rem; }
+.review .field input { border-color: #cfe0d5; border-radius: 24px; padding-inline: 16px; }
+summary { min-height: 36px; padding: 5px 0; cursor: pointer; }
+summary::marker { color: var(--muted); font-size: .8em; }
+.again { justify-self: center; }
+.confirm { position: sticky; bottom: 0; z-index: 1; display: grid; margin: 0 -16px -48px; padding: 12px 16px 16px; background: linear-gradient(transparent, var(--paper) 14px); }
+.confirm .button { border-radius: 28px; }
+/* The camera and "Reading the label" stand alone. */
+section:has(.camera, .loading) > .review { display: none; }
+/* The name already has the share in it, so on a narrow phone the name gets the room. */
+@media (max-width: 360px) { .items .percent { display: none; } }
+.pair .button { overflow-wrap: anywhere; }

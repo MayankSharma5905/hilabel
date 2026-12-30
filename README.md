@@ -1,4 +1,5 @@
 # Hi_Label (prototype)
+Prefer: use in mobile devices for the better Ui expirience.
 
 Photograph a food label, hear it explained in your language, say your health issues, and hear what matters.
 
